@@ -1,0 +1,26 @@
+{
+  "_comment": "One entry per cartridge, in bay order. Model IDs are EY or FY models. See docs/build.md.",
+  "cartridges": [
+    {
+      "id": "EY005",
+      "rom": "inputs/EY005/core.dat",
+      "sha256": "50f6050c8c2e6035c7c21d147a9625eaf963704860581bb1568b1862b828defd",
+      "firmware": "EY-005 A (608C)",
+      "solar": true
+    },
+    {
+      "id": "FY523",
+      "rom": "inputs/FY523/core.dat",
+      "sha256": "e8f7ab0b72717724a1a4e54b6fe0ea57e94b76b7f2c087fa641d79fce55d2df2",
+      "firmware": "FY-523 A (1453)",
+      "profile": "inputs/FY523/simlib.wasm",
+      "theme": "plus",
+      "labels": {
+        "03": "Pre\nAns",
+        "31": "|▪|",
+        "41": "%",
+        "61": "↶"
+      }
+    }
+  ]
+}

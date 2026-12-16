@@ -1,0 +1,249 @@
+{
+  "_comment": "36 CW-family ROMs, each tested on 2026-12-16 to boot to its home menu. Place each at inputs/<ID>/core.dat. Build with: python build.py --manifest cartridges.cw.json",
+  "cartridges": [
+    {
+      "id": "EY005",
+      "rom": "inputs/EY005/core.dat",
+      "sha256": "50f6050c8c2e6035c7c21d147a9625eaf963704860581bb1568b1862b828defd",
+      "firmware": "EY-005 A (608C)",
+      "solar": true
+    },
+    {
+      "id": "FY523",
+      "rom": "inputs/FY523/core.dat",
+      "sha256": "e8f7ab0b72717724a1a4e54b6fe0ea57e94b76b7f2c087fa641d79fce55d2df2",
+      "firmware": "FY-523 A (1453)",
+      "profile": "inputs/FY523/simlib.wasm",
+      "theme": "plus",
+      "labels": {
+        "03": "Pre\nAns",
+        "31": "|▪|",
+        "41": "%",
+        "61": "↶"
+      }
+    },
+    {
+      "id": "EY001",
+      "rom": "inputs/EY001/core.dat",
+      "sha256": "477c37e19d0db7940fff95790058330db69f00b5df908601356718bb903386a6",
+      "firmware": "EY-001 A (2134)"
+    },
+    {
+      "id": "EY006",
+      "rom": "inputs/EY006/core.dat",
+      "sha256": "fc14a7147411a404b78bcedd64cb8e771aff986348e498f91bb7a75418cfd807",
+      "firmware": "EY-006 A (9FA8)"
+    },
+    {
+      "id": "EY007",
+      "rom": "inputs/EY007/core.dat",
+      "sha256": "1346947ca4a2885f946bc987e31d2b7f3bbf23bd63723bde89945649a6cb4be1",
+      "firmware": "EY-007 A (AE9E)"
+    },
+    {
+      "id": "EY008",
+      "rom": "inputs/EY008/core.dat",
+      "sha256": "68e4d14cb707cb41f28371711171c03e1d4964cebd20db0653073f7c0e574dd3",
+      "firmware": "EY-008 A (E56A)"
+    },
+    {
+      "id": "EY011",
+      "rom": "inputs/EY011/core.dat",
+      "sha256": "32bfc11e35ac3f28f30b9c5a51463bd9a0bc2500da13dcf41cf42cf4c33726f1",
+      "firmware": "EY-011 A (777E)"
+    },
+    {
+      "id": "EY012",
+      "rom": "inputs/EY012/core.dat",
+      "sha256": "b752686742c569ddb3f01c522b1a002689d15605c1d699cfa1a7a06132883f4d",
+      "firmware": "EY-012 A (FCFB)"
+    },
+    {
+      "id": "EY014",
+      "rom": "inputs/EY014/core.dat",
+      "sha256": "c91615a79b957e0e7567464d5f6a25b25925cbd5b2fc76e33b267fd34738262d",
+      "firmware": "EY-014 A (0F30)"
+    },
+    {
+      "id": "EY015",
+      "rom": "inputs/EY015/core.dat",
+      "sha256": "82c32c474607e712ab2c8003d63f9f1f0faf4d24aaec1bcd10c31bc127fc21b3",
+      "firmware": "EY-015 A (DEEA)"
+    },
+    {
+      "id": "EY016",
+      "rom": "inputs/EY016/core.dat",
+      "sha256": "a18a854b4c7d3a9c23e1c0db70c9e3c738730c6eac58a1c5d61ce50318a486d6",
+      "firmware": "EY-016 A (A3E8)"
+    },
+    {
+      "id": "EY021",
+      "rom": "inputs/EY021/core.dat",
+      "sha256": "0050372c6d37665c2de2819ab390850d34cf493e1646cbc407ffd53028c4ffd5",
+      "firmware": "EY-021 B (B2F9)"
+    },
+    {
+      "id": "EY023",
+      "rom": "inputs/EY023/core.dat",
+      "sha256": "1f88abba2f65c6eddf2a7a41f47e2bf40168706ffcfddaaf6472228eb291d862",
+      "firmware": "EY-023 B (F702)"
+    },
+    {
+      "id": "EY029",
+      "rom": "inputs/EY029/core.dat",
+      "sha256": "9b700ad0f38ab909a7c7d5236f4e9b07d62a17d4dd2eecf5e2eab17c6f6c298a",
+      "firmware": "EY-029 A (0CB7)",
+      "profile": "inputs/FY523/simlib.wasm"
+    },
+    {
+      "id": "EY030",
+      "rom": "inputs/EY030/core.dat",
+      "sha256": "e0439d4d3aa2fb6868aa83de54b84149c7deef35d9933800d849cddc506c79e7",
+      "firmware": "EY-030 A (3031)",
+      "profile": "inputs/FY523/simlib.wasm"
+    },
+    {
+      "id": "EY031",
+      "rom": "inputs/EY031/core.dat",
+      "sha256": "c9d06e0640cc9a6773775f2ccc6e43a8f99b529177b7b994db0bc740c8dafb74",
+      "firmware": "EY-031 A (0E17)",
+      "profile": "inputs/FY523/simlib.wasm"
+    },
+    {
+      "id": "EY032",
+      "rom": "inputs/EY032/core.dat",
+      "sha256": "1ed7a19c1ec98f2c9daf0f12736845552d90f0e8b9cfd46afeb9f983fdb565a5",
+      "firmware": "EY-032 A (D382)",
+      "profile": "inputs/FY523/simlib.wasm"
+    },
+    {
+      "id": "EY036",
+      "rom": "inputs/EY036/core.dat",
+      "sha256": "cc1f72bdc2928bb63525d7425ec07b9bb80e29cd4bca93f253f2491b7170b369",
+      "firmware": "EY-036 B (2A9B)"
+    },
+    {
+      "id": "EY039",
+      "rom": "inputs/EY039/core.dat",
+      "sha256": "b5a41d342c936b1522b496d719b5dcee2305bc4990ec538363462632ecfdfe64",
+      "firmware": "EY-039 C (50B1)"
+    },
+    {
+      "id": "EY041",
+      "rom": "inputs/EY041/core.dat",
+      "sha256": "6198d0c84e01428dc264bc037a509124ea02c98bcaa743f7e696dbd69a1f6767",
+      "firmware": "EY-041 A (FFDD)"
+    },
+    {
+      "id": "EY044",
+      "rom": "inputs/EY044/core.dat",
+      "sha256": "fc70828a360c445de2a82bc34fe11a1847a4b1db99a674eeba4676f29f14ecc2",
+      "firmware": "EY-044 A (41CB)"
+    },
+    {
+      "id": "EY047",
+      "rom": "inputs/EY047/core.dat",
+      "sha256": "71c89da30a1eee93a6d8db0583c471e497e271959570e296fa6920dd2fdba656",
+      "firmware": "EY-047 A (E8D6)",
+      "profile": "inputs/FY523/simlib.wasm"
+    },
+    {
+      "id": "EY090",
+      "rom": "inputs/EY090/core.dat",
+      "sha256": "a2f139ac505a3418b5d475dd9c2572490fc87c01e9a499472ec3ef32310647d9",
+      "firmware": "EY-090 A (03B9)",
+      "profile": "inputs/FY523/simlib.wasm"
+    },
+    {
+      "id": "EY091",
+      "rom": "inputs/EY091/core.dat",
+      "sha256": "0e820d8e41c3836081445b74e1619ff925bb90028f0b6a9bcf455d76b4c6f80d",
+      "firmware": "EY-091 A (26AF)",
+      "profile": "inputs/FY523/simlib.wasm"
+    },
+    {
+      "id": "FY505",
+      "rom": "inputs/FY505/core.dat",
+      "sha256": "7a338655800cf12fb48b96e12d6e6b86d649e913b52ca8331d52f4488d960db8",
+      "firmware": "FY-505 A (ED18)",
+      "profile": "inputs/FY523/simlib.wasm"
+    },
+    {
+      "id": "FY506",
+      "rom": "inputs/FY506/core.dat",
+      "sha256": "689857641caf58908d04552ff6a25ad59a67e88f388389454691422e0f4b7d1e",
+      "firmware": "FY-506 A (94D5)",
+      "profile": "inputs/FY523/simlib.wasm"
+    },
+    {
+      "id": "FY521",
+      "rom": "inputs/FY521/core.dat",
+      "sha256": "57a2251d9ef7015841c62827e84041e0c122646a65bc5facf17c41bbd75862e9",
+      "firmware": "FY-521 A (8F99)",
+      "profile": "inputs/FY523/simlib.wasm"
+    },
+    {
+      "id": "FY529",
+      "rom": "inputs/FY529/core.dat",
+      "sha256": "9f360cd66ed0c09f26fffc8883c4dd7912c3cb768e5e372f0bd865163a9460b7",
+      "firmware": "FY-529 A (CE2B)",
+      "profile": "inputs/FY523/simlib.wasm"
+    },
+    {
+      "id": "FY530",
+      "rom": "inputs/FY530/core.dat",
+      "sha256": "7693edb20cb3ffa4c6b6d7fe7ae9717cab6583f4af34bcced04945d143286a43",
+      "firmware": "FY-530 A (1C5C)",
+      "profile": "inputs/FY523/simlib.wasm"
+    },
+    {
+      "id": "FY531",
+      "rom": "inputs/FY531/core.dat",
+      "sha256": "c94e5cfe0504f49c86c90d7cb9aa3287afed160e6bfe38133aca7483c1ead232",
+      "firmware": "FY-531 A (2D3D)",
+      "profile": "inputs/FY523/simlib.wasm"
+    },
+    {
+      "id": "FY532",
+      "rom": "inputs/FY532/core.dat",
+      "sha256": "7f169a32ca66d7138eb8f4c0452fd1e95bb949f4ec98c464c48f4a2f01f08645",
+      "firmware": "FY-532 A (4071)",
+      "profile": "inputs/FY523/simlib.wasm"
+    },
+    {
+      "id": "FY535",
+      "rom": "inputs/FY535/core.dat",
+      "sha256": "7ca272a0e7fd1709e02de75f98c18c74f66c2fb43b977cddb4e747e083c6a45a",
+      "firmware": "FY-535 A (0916)",
+      "profile": "inputs/FY523/simlib.wasm"
+    },
+    {
+      "id": "FY540",
+      "rom": "inputs/FY540/core.dat",
+      "sha256": "a1c2956c9ee757e78021a716dfe7170d5ed834d7190525d072079f30e3684fb7",
+      "firmware": "FY-540 A (B309)",
+      "profile": "inputs/FY523/simlib.wasm"
+    },
+    {
+      "id": "FY542",
+      "rom": "inputs/FY542/core.dat",
+      "sha256": "5fc13a90725197d3c1176f49fbaaf5a3940b9b3fca71cf5274118f5d9fac3c05",
+      "firmware": "FY-542 A (6808)",
+      "profile": "inputs/FY523/simlib.wasm"
+    },
+    {
+      "id": "FY544",
+      "rom": "inputs/FY544/core.dat",
+      "sha256": "bcf04bf1aa54e76ddad2a1e80fb85e475cecad1e0a903a6abbc28fd383ff3a53",
+      "firmware": "FY-544 A (DAFA)",
+      "profile": "inputs/FY523/simlib.wasm"
+    },
+    {
+      "id": "FY546",
+      "rom": "inputs/FY546/core.dat",
+      "sha256": "1c79f9cad92af1afb1d29162eeb9cc870377e40bc90f1c3777d165171d5bb1da",
+      "firmware": "FY-546 A (5249)",
+      "profile": "inputs/FY523/simlib.wasm"
+    }
+  ]
+}

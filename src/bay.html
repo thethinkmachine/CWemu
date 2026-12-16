@@ -1,0 +1,34 @@
+<section class="body back" id="bay" aria-label="ROM bay" inert>
+ <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+ <div class="grille"></div>
+ <div class="back-head">
+   <div><small>MODULE SELECT</small><h2>ROM BAY</h2></div>
+   <button id="sound" aria-label="Swap sound effects" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></svg><span>Sound off</span></button>
+ </div>
+ <div id="readout" aria-live="polite">
+  <strong id="consoleLine"></strong><span id="checksum"></span>
+  <div class="activity"></div>
+ </div>
+ <div class="board">
+  <svg viewBox="0 0 300 225" aria-hidden="true" preserveAspectRatio="none">
+    <defs><g id="bus"><path d="M7 8v68l25 25v76l-20 20v23m10-207v57l23 23v93l-16 16v16M1 106h10l9 9v47L1 181m33-157v40l29 29v85l-15 18v25M45 1v31l20 22h28m-35-54v24l18 18h30M5 126v28M55 217h42l31-31v-31"/>
+    <circle cx="7" cy="8" r="3"/><circle cx="22" cy="13" r="3"/><circle cx="34" cy="24" r="3"/><circle cx="5" cy="126" r="3"/><circle cx="5" cy="154" r="3"/><circle cx="55" cy="217" r="3"/></g></defs>
+    <use href="#bus"/><use href="#bus" transform="translate(300) scale(-1 1)"/>
+  </svg>
+  <span class="pcbText">U1</span><span class="pcbText right">3V</span>
+  <div class="socket"></div>
+  <div class="chip-shadow"></div>
+ </div>
+ <div class="rack"></div>
+ <div class="rail"><span></span><b id="seat">SEATED</b><span></span></div>
+ <div id="carts"></div>
+ <div id="picker" hidden>
+   <button id="prevCart" aria-label="Previous cartridge (Left arrow)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <span id="pickCount" aria-hidden="true"></span>
+   <button id="nextCart" aria-label="Next cartridge (Right arrow)"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+ </div>
+ <div class="actions">
+   <button id="swapBtn"><svg viewBox="0 0 24 24"><path d="M3 8h17l-4-4m4 12H3l4 4"/></svg><span>Swap ROM</span></button>
+   <button id="returnBtn">Back to calculator</button>
+ </div>
+</section>

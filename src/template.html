@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; worker-src blob:; font-src data:; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#e5e8e5">
+<link rel="icon" href="data:image/svg+xml;base64,ICON_SVG">
+<title>CWemu</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<main>
+<div class="scene"><div id="unit"><section id="front" class="body" aria-label="Calculator">
+  <header><div><svg class="wordmark" role="img" aria-label="CWemu" viewBox="0 0 150 30"><g fill="none" stroke="currentColor" stroke-width="5.6" stroke-linejoin="round">
+  <path d="M27 7.5Q24 3 17 3H13Q3 3 3 13V17Q3 27 13 27H17Q24 27 27 22.5"/>
+  <path d="M34 3 40.5 27 49 9.5 57.5 27 64 3"/>
+  <path d="M72 18H88Q88 9 80 9Q72 9 72 18Q72 27 80 27H87"/>
+  <path d="M96 27V9M96 15.5Q96 9 102.5 9Q109 9 109 15.5V27M109 15.5Q109 9 115.5 9Q122 9 122 15.5V27"/>
+  <path d="M130 9V20Q130 27 138 27Q146 27 146 20M146 9V27"/>
+ </g></svg><h1 hidden></h1></div><div class="solar" aria-hidden="true"></div></header>
+  <div class="bezel">
+   <div id="panel">
+    <div id="symbols"></div>
+    <canvas width="768" height="252" id="display" aria-label="Calculator LCD"></canvas>
+    <div id="message" role="status">Starting calculator…</div>
+    <button id="openSetup" aria-label="Open Cartridges" aria-haspopup="dialog" hidden></button>
+   </div>
+  </div>
+  <svg class="brand" viewBox="0 0 112 16" aria-label="Emulator" role="img">
+   <path fill="none" stroke="currentColor" d="M10 2H1V14H10M1 8H8M15 14V2L20 9L25 2V14M29 2V10Q29 14 34 14Q39 14 39 10V2M43 2V14H52M57 14L62 2L67 14M59 10H65M71 2H81M76 2V14M90 2Q95 2 95 8Q95 14 90 14Q85 14 85 8Q85 2 90 2ZM99 14V2H105Q109 2 109 5.5Q109 9 105 9H99M104 9L109 14"/>
+  </svg>
+  <div id="keys" inert>
+    <svg class="pad" viewBox="0 0 150 141" aria-hidden="true">
+   <path d="M56 20a19 19 0 1 1 38 0v21q0 9 9 9h26a19 19 0 1 1 0 38h-26q-9 0-9 9v24a19 19 0 1 1-38 0V97q0-9-9-9H21a19 19 0 1 1 0-38h26q9 0 9-9Z"/>
+  </svg><div class="rocker"></div>
+    <div id="nav"></div><div id="science"></div><div id="numbers"></div>
+  </div>
+</section>
+<!--BAY-->
+</div></div>
+<div class="sr" role="status" id="romStatus"></div>
+<footer aria-label="Calculator controls">
+ <button id="romBtn" title="Swap ROM (M)" aria-controls="bay" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 7h17l-4-4m5 14H4l4 4"/></svg><span>Swap ROM</span></button>
+ <button id="libBtn" title="Cartridges" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 3h13l3 3v15H4ZM8 3v7h8V3M8 21v-6h8v6M12 17v4"/></svg><span>Cartridges</span></button>
+ <button id="zoom" title="Enlarge display" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M7 13v2h3m4-6h3v2"/></svg><span>Display</span></button>
+ <button id="help" title="Keyboard shortcuts (?)" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="3"/><path d="M5 9h1m3 0h1m3 0h1m3 0h1M5 12h1m3 0h1m3 0h1m3 0h1M8 15h8"/></svg><span>Shortcuts</span></button>
+ <button id="info" title="About CWemu" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg><span>About</span></button>
+</footer>
+</main>
+<dialog id="modal" aria-labelledby="title">
+ <div class="top">
+  <div id="panelIcon" aria-hidden="true"></div>
+  <h2 id="title" tabindex="-1"></h2>
+  <button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+ </div>
+ <section id="shortcuts" hidden>
+  <p class="hint">Press <kbd>Enter</kbd> to open Calculate, then again to evaluate. Press <kbd>Q</kbd> before a key to use its Shift label.</p>
+  <div id="map"></div>
+ </section>
+ <section id="library" hidden>
+  <div id="firstRun">
+   <div class="artwork" aria-hidden="true"><div id="sampleCards"></div></div>
+   <h3>Load your calculator</h3>
+   <p>Drop your simulator files and ROMs here, or a folder that holds them. Names and order don’t matter.</p>
+  </div>
+  <div id="collection" hidden>
+   <div class="sectionTitle"><h3>My cartridges</h3><span id="cartCount"></span></div>
+   <input type="search" id="findCart" placeholder="Find a model or firmware" aria-label="Search cartridges" hidden>
+   <ul id="libCarts"></ul>
+   <p id="noMatches" hidden>No matching cartridges.</p>
+  </div>
+  <div id="removed" role="status" hidden><span></span><button id="undo" type="button">Undo</button></div>
+  <div id="importTools">
+   <details id="filesNeeded" open>
+    <summary>Simulator files <span id="libSim">Not added</span></summary>
+    <ul id="fileCheck">
+     <li data-part="glue">simlib.js</li><li data-part="wasm">simlib.wasm</li>
+     <li data-part="rom">ROMs <span>Any names, any number</span></li>
+    </ul>
+    <p id="profiles">Extra profiles <span id="libDonor">Not added</span></p>
+    <p id="donorHint">FY models and some EY models also need a newer <code>simlib.wasm</code>. Rename it to anything, such as <code>profiles.wasm</code>, so it can sit beside the first one.</p>
+   </details>
+   <form id="libAsk" hidden><label for="libAskId">Model ID for <b id="libAskName"></b></label><div><input id="libAskId" placeholder="EY005" maxlength="6" autocomplete="off" spellcheck="false" pattern="[A-Za-z]{2}[0-9]{3}[Ss]?" required><button class="primary">Add</button><button type="button" id="libAskSkip">Skip</button></div></form>
+   <div class="libActions">
+    <button class="primary" id="pickFiles"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 9l5-5 5 5M3 15v5h18v-5"/></svg>Add files</button>
+    <button id="pickFolder"><svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v10H3zM3 10h18"/></svg>Add folder</button>
+    <input type="file" id="libFiles" multiple hidden><input type="file" id="libFolder" webkitdirectory hidden>
+   </div>
+   <div id="progress" role="status" hidden></div>
+   <ul id="libLog" aria-live="polite"></ul>
+   <p class="privacy"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span id="storageNote">Your files stay on this device.</span></p>
+   <div id="dropCue">Drop files or folders to add them</div>
+  </div>
+  <p id="builtNote" hidden>These cartridges are built into this copy of CWemu.</p>
+ </section>
+ <section id="big" hidden>
+  <div id="wide"></div>
+  <div class="displayActions"><p>Keyboard input stays active.</p>
+   <button id="saveLCD"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 16v4h16v-4"/></svg>Save PNG</button>
+  </div>
+ </section>
+ <section id="about" hidden>
+  <div class="project">
+   <img id="appLogo" width="74" height="74" alt="">
+   <div><h3>CWemu</h3>
+    <p>By <a href="https://github.com/thethinkmachine" target="_blank" rel="noopener noreferrer">Shreyan Chaubey</a></p>
+    <a class="repoLink" href="https://github.com/thethinkmachine/CWemu" target="_blank" rel="noopener noreferrer">thethinkmachine/CWemu <svg class="external" aria-hidden="true" viewBox="0 0 16 16"><path d="M6 3H2v11h11v-4M7 9l7-7m-5 0h5v5"/></svg></a>
+   </div>
+  </div>
+  <div id="device"><div id="aboutArt" aria-hidden="true"></div><div><small id="slotTitle">Active cartridge</small><h3 id="aboutModel"></h3></div></div>
+  <dl id="specs"><dt>Firmware</dt><dd id="fw">Loading</dd><dt>Simulator</dt><dd id="ver"></dd><dt>ROM</dt><dd id="bytes"></dd><dt>Memory</dt><dd id="persistence">Current session</dd></dl>
+  <p>CWemu is an independent offline emulator. You supply the simulator and firmware files.</p>
+  <details><summary>Emulator and font licenses</summary><pre id="license"></pre></details>
+  <div id="memoryActions"><p id="warning">Resetting clears the active calculator’s memory. Other cartridges keep their data.</p>
+   <button class="clear" id="reset">Clear memory and restart</button>
+  </div>
+ </section>
+</dialog>
+<script>
+let workerSource=/*WORKER*/;
+const firmwareData=/*ROM*/, cartridgeData=/*CARTS*/, library=/*LIBRARY*/, licenseText=/*LICENSE*/;
+/*APP*/
+/*BAY_JS*/
+</script>
+</body>
+</html>

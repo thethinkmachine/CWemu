@@ -1,0 +1,22 @@
+# Local simulator dependencies, firmware, and standalone builds
+/inputs/
+/lib/
+/dist/
+*.dat
+*.wasm
+*.zip
+*.html
+!/src/*.html
+simlib*.js
+simworker*.js
+face*.svg
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+.DS_Store
+
+# Desktop app build output
+/desktop/node_modules/
+/desktop/src-tauri/target/
+/desktop/src-tauri/gen/

@@ -1,0 +1,16 @@
+{
+  "name": "cwemu-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "CWemu desktop app: the bare page in a native window.",
+  "scripts": {
+    "web": "node build-web.mjs",
+    "dev": "npm run web && tauri dev",
+    "build": "npm run web && tauri build",
+    "icons": "tauri icon app-icon.png",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}

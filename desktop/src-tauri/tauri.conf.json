@@ -1,0 +1,39 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "CWemu",
+  "version": "0.1.0",
+  "identifier": "io.github.thethinkmachine.cwemu",
+  "build": {
+    "frontendDist": "../../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "CWemu",
+        "width": 430,
+        "height": 900,
+        "minWidth": 330,
+        "minHeight": 640,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "Education",
+    "shortDescription": "Bring-your-own-firmware calculator emulator",
+    "longDescription": "CWemu runs CW-family calculator firmware that you supply. Not affiliated with any calculator maker. It contains no firmware or simulator files.",
+    "license": "AGPL-3.0-only",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}
