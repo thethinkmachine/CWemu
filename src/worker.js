@@ -18,7 +18,19 @@ device.nextKey = function(){
   }
   return key;
 };
+// Coalesce bursts of display requests. A new press bypasses the frame limit.
+let nextFrame=0, frameTimer, poll, mobile=false;
+function requestFrame(){
+  if(device.paused)return;
+  const delay=nextFrame-performance.now();
+  if (delay<=0) report();
+  else if (!frameTimer) frameTimer=setTimeout(report,delay);
+}
 function report() {
+  clearTimeout(frameTimer);
+  frameTimer=null;
+  // Let the UI coalesce at the actual refresh rate (including 90/120 Hz).
+  nextFrame=performance.now()+(mobile?8:16);
   if (!device.started || !device.readScreen()) return;
   const symbols = device.symbols();
   const pixels = device.screen;
@@ -50,6 +62,7 @@ self.onmessage = async ({data}) => {
       postMessage({identified: match ? match[0] : null});
       close();
     } else if (data.rom) {
+      mobile=!!data.android;
       device.solar = !!data.solar;
       await device.attach();
       if (!data.profile && !hasProfile(data.hash))
@@ -71,13 +84,27 @@ self.onmessage = async ({data}) => {
       }
       online = true;
       postMessage({firmware, version:device.version()});
+      device.onDisplay=requestFrame;
       report();
-      setInterval(report, 33);
+      // Catch changes outside display stops and flush idle RAM.
+      poll=setInterval(report, mobile?250:100);
+    } else if (online && typeof data.paused==='boolean' && !!device.paused!==data.paused) {
+      device.paused=data.paused;
+      if(data.paused){
+        clearInterval(poll);
+        clearTimeout(frameTimer);frameTimer=null;
+        postMessage({memory:device.saveRAM()});
+      }else{
+        device.resume?.();device.resume=null;
+        report();
+        poll=setInterval(report,250);
+      }
     } else if (data.suspend) {
       // Hand back the latest user RAM so the page can resume from it later.
       postMessage({suspended:true, memory:online?device.saveRAM():null});
       close();
     } else if (online && Number.isInteger(data.key)) {
+      nextFrame=0;
       const k = data.key;
       if (k === 255) postMessage({restart:device.saveRAM()});
       else device.press(1 << (k & 15), 1 << (k >> 4));

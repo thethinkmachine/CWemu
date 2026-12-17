@@ -123,7 +123,14 @@ for(const [group, rows] of Object.entries(matrix)){
   if(group==='numbers')button.className=/^[0-9.]$/.test(label)?'digit':'op';
   if(['26','37','46','35','36'].includes(id))button.className='direction';
   if(['56','57'].includes(id))button.className='page';
-  button.addEventListener('click',event=>{ if(event.detail)button.blur(); press(id); });
+  button.addEventListener('pointerdown',event=>{
+    if(event.button===0)press(id);
+  });
+  // Keyboard and accessibility activations have no preceding pointer press.
+  button.addEventListener('click',event=>{
+    if(event.detail===0)press(id);
+    else button.blur();
+  });
   el(group).append(button);
   for(const key of shortcuts.split(' '))inputs.set(key,id);
   buttons.set(id,button);
@@ -190,8 +197,7 @@ el('reset').onclick=()=>{
  if(!m||m.pending||!confirm('Clear all saved data for '+m.name+' and restart it? This cannot be undone.'))return;
  m.worker?.terminate();m.worker=null;m.ram=null;m.sleep=null;
  try {localStorage.removeItem(m.key)}catch{}
- dialog.close();el('panel').classList.remove('off');
- el('message').hidden=false;el('message').textContent='Restarting…';
+ dialog.close();
  start(active).catch(()=>{});
 };
 el('license').textContent=licenseText;

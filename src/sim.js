@@ -154,10 +154,17 @@ class Calculator{
 
  // Run until the firmware stops, answer it, and go again.
  async loop(){
+  this.yieldAt=performance.now()+5;
   while(this.running){
+   if(this.paused)await new Promise(resolve=>{this.resume=resolve});
    this.api.executeWhileRun();
    if(this.api.simRun()===RUN_STOPPED){this.started=true;await this.answer()}
-   await pause(5);
+   // Run short bursts without a timer between every firmware request.
+   // Yield to incoming keys and suspend messages during long calculations.
+   if(performance.now()>=this.yieldAt){
+    await pause(0);
+    this.yieldAt=performance.now()+5;
+   }
   }
  }
  async answer(){
@@ -165,7 +172,7 @@ class Calculator{
    case STOP.KEY: return this.deliverKey();
    case STOP.AC_BREAK: return this.checkBreak(true);
    case STOP.AC_BREAK_QUIET: return this.checkBreak(false);
-   case STOP.DISPLAY: this.readScreen(); return this.release();
+   case STOP.DISPLAY: this.onDisplay?.(); return this.release();
    case STOP.OFF: case STOP.QR_IN: case STOP.QR_IN3: case STOP.QR_OUT: return this.release();
    default:
     this.write(CW.KI,new Uint8Array(1));this.write(CW.KO,new Uint8Array(1));
@@ -174,11 +181,17 @@ class Calculator{
  }
  // The firmware waits for a key. Give it the next one, or let it idle.
  async deliverKey(){
-  let key=null;
-  for(let tries=0;tries<36&&!key;tries++){
-   key=this.nextKey();
-   if(!key)await pause(15);
+  this.onDisplay?.();
+  if(!this.keys.length){
+   // Preserve the firmware's idle tick, but wake immediately on input.
+   await new Promise(resolve=>{
+    const timer=setTimeout(resolve,540);
+    this.wake=()=>{clearTimeout(timer);resolve()};
+   });
+   this.wake=null;
+   this.yieldAt=performance.now()+5;
   }
+  const key=this.nextKey();
   if(key&&key[0]===ON_KEY[0]&&key[1]===ON_KEY[1]){this.powerOn();return}
   this.write(CW.KI,new Uint8Array([key?key[0]:0]));
   this.write(CW.KO,new Uint8Array([key?key[1]:0]));
@@ -186,15 +199,19 @@ class Calculator{
  }
  // During a long calculation the firmware asks whether AC was pressed.
  checkBreak(refresh){
-  if(refresh)this.readScreen();
-  const key=this.nextKey(), stop=!!key&&key[0]===AC_KEY[0]&&key[1]===AC_KEY[1];
+  if(refresh)this.onDisplay?.();
+  // Leave ordinary typing queued until the next key request.
+  const ac=this.keys.findIndex(([ki,ko])=>ki===AC_KEY[0]&&ko===AC_KEY[1]);
+  // At the front, let nextKey handle Shift+AC as usual. During a long
+  // operation an AC behind queued digits must still be able to interrupt.
+  const stop=ac===0?!!this.nextKey():ac>0;
   if(stop)this.keys.length=0;
   this.write(CW.STOP_TYPE,new Uint8Array([stop?1:0]));
   this.release();
  }
  nextKey(){return this.keys.shift()||null}
- press(ki,ko){this.keys.push([ki,ko])}
- powerOn(){this.keys.length=0;this.reset()}
+ press(ki,ko){this.keys.push([ki,ko]);this.wake?.()}
+ powerOn(){this.keys.length=0;this.reset();this.wake?.()}
 
  // Combine both LCD planes into one byte per dot. Returns false if unreadable.
  readScreen(){

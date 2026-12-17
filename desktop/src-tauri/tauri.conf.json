@@ -7,9 +7,12 @@
     "frontendDist": "../../dist"
   },
   "app": {
+    "withGlobalTauri": true,
     "windows": [
       {
         "title": "CWemu",
+        "decorations": false,
+        "backgroundColor": "#e5e8e5",
         "width": 430,
         "height": 900,
         "minWidth": 330,
@@ -18,7 +21,18 @@
       }
     ],
     "security": {
-      "csp": null
+      "csp": null,
+      "capabilities": [{
+        "identifier": "window-controls",
+        "windows": ["main"],
+        "permissions": [
+          "core:window:allow-start-dragging",
+          "core:window:allow-minimize",
+          "core:window:allow-toggle-maximize",
+          "core:window:allow-is-maximized",
+          "core:window:allow-close"
+        ]
+      }]
     }
   },
   "bundle": {

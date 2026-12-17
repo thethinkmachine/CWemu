@@ -4,6 +4,10 @@
   "version": "0.1.0",
   "description": "CWemu desktop app: the bare page in a native window.",
   "scripts": {
+    "android:web": "node build-web.mjs --android",
+    "android:init": "npm run android:web && tauri android init --ci && tauri icon app-icon.png -o src-tauri/gen/mobile-icons && node android/setup.mjs",
+    "android:build": "node android/setup.mjs && tauri android build --apk",
+    "android:dev": "npm run android:web && node android/setup.mjs && tauri android dev",
     "web": "node build-web.mjs",
     "dev": "npm run web && tauri dev",
     "build": "npm run web && tauri build",

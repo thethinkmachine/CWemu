@@ -87,3 +87,22 @@ box-shadow:inset .2cqw .32cqw .4cqw #e2edf4a8,inset -.26cqw -.31cqw .49cqw #1621
 @media(hover:hover){#keys button:hover .cap{filter:brightness(1.17)}}
 #keys button:active .cap,#keys button.pressed .cap{transform:translateY(.54cqw);filter:brightness(.78)}
 svg{width:1.35em;height:1.35em;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;fill:none}
+
+/* Boot in the LCD itself, including when the enlarged display is open. */
+#panel:has(#message:not([hidden])) :is(canvas,#symbols){visibility:hidden}
+#message.booting:not([hidden]){
+ align-content:center;gap:3cqw;letter-spacing:.04em;
+}
+#message.booting::before{
+ content:'';width:9cqw;height:9cqw;
+ background:currentColor;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M4 0H20V24H4ZM6 2V9H18V2ZM6 12V14H8V12ZM11 12V14H13V12ZM16 12V14H18V12ZM6 16V18H8V16ZM11 16V18H13V16ZM16 16V22H18V16ZM6 20V22H8V20ZM11 20V22H13V20Z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#message.booting::after{
+ content:'';width:34cqw;height:1.65cqw;
+ background:linear-gradient(currentColor 0 0) left/25% 100% no-repeat,#161e1c30;
+ mask:repeating-linear-gradient(90deg,black 0 2.3cqw,transparent 2.3cqw 2.9cqw);
+ animation:lcd-boot 1s steps(9) infinite alternate;
+}
+@keyframes lcd-boot{to{background-position:right}}
+@media(prefers-reduced-motion:reduce){#message.booting::after{animation:none}}

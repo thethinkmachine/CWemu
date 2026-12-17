@@ -129,8 +129,7 @@ function profileFields(sim,id){
 }
 function runWorker(message,onReply,timeout,timeoutMessage){
  return new Promise((resolve,reject)=>{
-  const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));
-  const w=new Worker(url);URL.revokeObjectURL(url);
+  const w=newSimulator();
   const finish=(error,value)=>{clearTimeout(timer);w.terminate();error?reject(error):resolve(value)};
   const timer=setTimeout(()=>finish(Error(timeoutMessage)),timeout);
   w.onerror=e=>finish(Error(e.message||'The simulator could not start.'));
@@ -279,12 +278,13 @@ async function removeCartridge(sha){
  if(index<0||swapping||importing)return;
  const records=await store.get('carts')||[];
  const item=records.find(r=>r.sha256===sha);
+ const bytes=machines[index]?.romBytes||await store.get('rom:'+sha);
  if(!item||machines[index]?.sha256!==sha)return;
  await store.put('carts',records.filter(r=>r.sha256!==sha));
  const [m]=machines.splice(index,1);
  m.worker?.terminate();m.worker=null;
  if(index<active)active--;else if(index===active)active=0;
- setRemoved({item,index,bytes:m.romBytes});
+ setRemoved({item,index,bytes});
  el('libLog').replaceChildren();
  refreshBay();renderLibrary();
  await store.del('rom:'+sha);
@@ -330,7 +330,7 @@ async function addCartridge(item,id){
   hash:modelHash(id),profile};
  await store.put('rom:'+item.sha,item.bytes);
  await store.put('carts',[...records,record]);
- machines.push({...record,romBytes:item.bytes});
+ machines.push(android&&await store.persistent()?{...record,lazyROM:true}:{...record,romBytes:item.bytes});
  if(record.theme)themes.add(record.theme);
  log(id+' is ready.');
  if(machines.length===1)active=0;
@@ -467,8 +467,12 @@ for(const type of ['dragover','dragleave','drop']){
 
 // Stored cartridges, with their ROM bytes.
 async function loadRecords(){
+ const records=await store.get('carts')||[];
+ // A full Android library can contain dozens of ROMs. Load just the
+ // selected one, using a fresh IndexedDB copy for each transferable buffer.
+ if(android&&await store.persistent())return records.map(r=>({...r,lazyROM:true}));
  const list=[];
- for(const r of await store.get('carts')||[]){const romBytes=await store.get('rom:'+r.sha256);if(romBytes)list.push({...r,romBytes})}
+ for(const r of records){const romBytes=await store.get('rom:'+r.sha256);if(romBytes)list.push({...r,romBytes})}
  return list;
 }
 async function startLibrary(){

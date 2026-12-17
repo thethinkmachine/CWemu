@@ -1,0 +1,12 @@
+{
+  "build": {
+    "frontendDist": "../../dist-android",
+    "beforeBuildCommand": "npm run android:web"
+  },
+  "app": {
+    "windows": [{"title":"CWemu","useHttpsScheme":true,"backgroundColor":"#141b20"}],
+    "withGlobalTauri": false,
+    "security": {"capabilities":[]}
+  },
+  "bundle": {"android":{"minSdkVersion":26}}
+}

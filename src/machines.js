@@ -6,8 +6,44 @@
 // library (library.js) instead, so the list can change while the page runs.
 const machines=[];
 // Workers kept running at once, the active one included. Each holds its own
-// WebAssembly heap and a 30 Hz LCD poll.
-const LIVE_LIMIT=3;
+// WebAssembly heap and LCD buffers.
+const android=document.documentElement.classList.contains('android');
+const LIVE_LIMIT=android?((navigator.deviceMemory??4)<=2?1:2):3;
+// Reuse the same immutable worker script for probes, cold boots and resets.
+// The Blob URL is scoped to the document and holds no cartridge data.
+let workerURL, cachedSource;
+function newSimulator(){
+ if(cachedSource!==workerSource||!workerURL){
+  if(workerURL)URL.revokeObjectURL(workerURL);
+  cachedSource=workerSource;
+  workerURL=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));
+ }
+ return new Worker(workerURL);
+}
+function notifyMobile(event){
+ if(android)window.dispatchEvent(new Event(event));
+}
+function syncActivity(){
+ if(!android)return;
+ for(const m of machines){
+  if(!m.screen||!m.worker||m.suspending)continue;
+  const paused=document.hidden||m!==machines[active];
+  if(paused!==m.paused){
+   m.paused=paused;
+   m.worker.postMessage({paused});
+  }
+ }
+}
+if(android)document.addEventListener('visibilitychange',syncActivity);
+let paintPending=false;
+function requestLCD(){
+ if(paintPending)return;
+ paintPending=true;
+ requestAnimationFrame(()=>{
+  paintPending=false;
+  if(machines[active]?.screen)drawMachine();
+ });
+}
 const preference='cwemu-active-model';
 function readLocal(k){try{return localStorage.getItem(k)}catch{return null}}
 function writeLocal(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}
@@ -36,15 +72,26 @@ function showLCD(pixels,symbols){
  [...el('symbols').children].forEach((s,i)=>s.classList.toggle('lit',symbols[i]==='1'));
  el('keys').classList.toggle('shifted',symbols[0]==='1');
 }
+function showBoot(m){
+ online=false;el('keys').inert=true;el('saveLCD').disabled=true;
+ el('panel').classList.remove('off');
+ el('keys').classList.remove('shifted');
+ const message=el('message');
+ message.classList.add('booting');
+ message.textContent='Starting '+m.name+'…';
+ message.hidden=false;notifyMobile('cw-display');
+}
 function drawMachine(){
  const m=machines[active];
  if(!m)return;
+ if(!m.error&&!m.screen){showBoot(m);return}
+ el('message').classList.remove('booting');
  if(m.error){
   el('panel').classList.remove('off');el('message').hidden=false;
   el('message').textContent=m.error+' Reload or switch ROMs.';
-  online=false;el('keys').inert=true;return;
+  online=false;el('keys').inert=true;notifyMobile('cw-display');return;
  }
- if(!m.screen)return;
+
  el('saveLCD').disabled=!!m.sleep;
  const asleep=!!m.sleep;
  showLCD(m.screen.pixels,m.screen.symbols);
@@ -52,7 +99,7 @@ function drawMachine(){
  el('panel').classList.toggle('off',asleep);
  if(asleep)el('keys').classList.remove('shifted');
  el('display').setAttribute('aria-label',asleep?'Calculator off. Press ON or F4.':'Calculator LCD');
- online=true;el('keys').inert=false;
+ online=true;el('keys').inert=false;notifyMobile('cw-display');
 }
 function updateInfo(){
  const m=machines[active];
@@ -60,7 +107,7 @@ function updateInfo(){
  el('fw').textContent=m.version||'Loading';
  el('ver').textContent=m.sim||'';
  el('bytes').textContent=m.file+' · '+m.bytes+' bytes';
- el('persistence').textContent=storageOK?'Saved in this browser':'Current session only';
+ el('persistence').textContent=storageOK?(android?'Saved on this device':'Saved in this browser'):'Current session only';
 }
 function keepRAM(m,ram){
  m.ram=ram;
@@ -101,7 +148,7 @@ function start(index, restart){
  });
  if(m.pending)return m.pending;
  if(m.worker && m.screen && !restart)return Promise.resolve();
- if(machines[active]===m){online=false;el('keys').inert=true}
+ if(machines[active]===m)showBoot(m);
  m.worker?.terminate();
  m.error=null;m.screen=null;m.sleep=null;
  let memory=restart||m.ram;
@@ -109,8 +156,14 @@ function start(index, restart){
  if(!memory && data?.length===21848){try{memory=decode(data)}catch{}}
  trimLive(index);
  const task=new Promise((resolve,reject)=>{
-   const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));
-   const w=new Worker(url);URL.revokeObjectURL(url);m.worker=w;
+   let w;
+   try{w=newSimulator()}
+   catch(error){
+     m.worker=null;m.error=error.message||'Worker unavailable.';
+     if(machines[active]===m)drawMachine();
+     reject(error);return;
+   }
+   m.worker=w;m.paused=false;
    const timer=setTimeout(()=>fail('No LCD response.'),12000);
    function fail(msg){
      if(m.worker!==w)return;
@@ -132,13 +185,22 @@ function start(index, restart){
     if(d.firmware){m.version=d.firmware;m.sim=d.version;if(machines[active]===m)updateInfo()}
     if(d.pixels){
      if(!m.screen && !d.pixels.subarray(256).some(Boolean))return;
+     const first=!m.screen;
      clearTimeout(timer);m.screen=d;
-     if(machines[active]===m)drawMachine();
+     if(machines[active]===m){
+      if(first)drawMachine();else requestLCD();
+     }
+     if(first)syncActivity();
      resolve();
     }
    };
-   const rom=romOf(m);
-   w.postMessage({rom,id:m.id,hash:m.hash,profile:m.profile,solar:m.solar,expected:m.fw,memory},[rom.buffer]);
+   async function boot(){
+    const rom=m.lazyROM?await store.get('rom:'+m.sha256):romOf(m);
+    if(m.worker!==w)return;
+    if(!rom)throw Error('Cartridge data unavailable.');
+    w.postMessage({rom,id:m.id,hash:m.hash,profile:m.profile,solar:m.solar,expected:m.fw,memory,android},[rom.buffer]);
+   }
+   boot().catch(error=>fail(error.message));
  });
  m.pending=task.finally(()=>{m.pending=null});
  return m.pending;
@@ -146,6 +208,7 @@ function start(index, restart){
 const themes=new Set();
 // With no cartridges, the face stays blank and explains what to do.
 function showEmpty(text){
+ el('message').classList.remove('booting');
  el('openSetup').hidden=!!machines.length;
  online=false;el('keys').inert=true;el('romBtn').disabled=el('zoom').disabled=true;
  el('panel').classList.remove('off');el('message').hidden=false;el('message').textContent=text;
@@ -157,6 +220,7 @@ function showEmpty(text){
  const model=el('front').querySelector('h1');model.hidden=true;
  document.title='CWemu';el('aboutModel').textContent='—';
  for(const id of ['fw','ver','bytes'])el(id).textContent='—';
+ notifyMobile('cw-cartridges');
 }
 function setFace(index){
  active=index;
@@ -174,8 +238,7 @@ function setFace(index){
  el('aboutModel').textContent=m.name;
  applyFace(m);
  el('romStatus').textContent=m.name+' is active.';
- if(!m.screen){online=false;el('keys').inert=true;el('message').hidden=false;el('message').textContent='Starting '+m.name+'…'}
- updateInfo();drawMachine();
+ updateInfo();drawMachine();syncActivity();notifyMobile('cw-cartridges');
 }
 function press(id){
  if(!online||bayOpen||swapping)return;
