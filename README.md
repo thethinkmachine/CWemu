@@ -118,7 +118,9 @@ Removing a cartridge keeps its saved memory. **About → Clear memory and restar
 
 ## Desktop app
 
-The [Tauri 2 app](desktop/) opens the same import page. Install Node.js, Rust and the [system prerequisites](https://v2.tauri.app/start/prerequisites/), then run the following from the repository root.
+The [Tauri 2 app](desktop/) opens the import page in a frameless window. Drag the top strip to move it or double-click to maximize and restore. Window controls stay available while Cartridges is open. The LCD shows the model starting until the first nonblank frame arrives.
+
+Install Node.js, Rust and the [system prerequisites](https://v2.tauri.app/start/prerequisites/), then run the following from the repository root.
 
 ```sh
 cd desktop
@@ -140,11 +142,14 @@ With port 8765 free, run the optional browser tests in a Python environment with
 python3 -m pip install playwright
 python3 -m playwright install chromium
 python3 tests/faceplates_test.py
+python3 tests/desktop_test.py
 python3 tests/smoke_test.py
 python3 tests/library_test.py
 ```
 
 `tests/faceplates_test.py` needs no ROMs or simulator files. It checks model coverage, keypad layout, hit targets and shortcuts on the bare page.
+
+`tests/desktop_test.py` uses Node.js to build the desktop page. It checks the window controls, startup and key handling with stand-ins for Tauri and the firmware.
 
 `tests/smoke_test.py` uses the default two-cartridge build. `tests/library_test.py` uses the bring-your-own-files build: it adds a ROM before the simulator, identifies a ROM by its contents, checks that cartridges survive a reload, tries a wrong model ID, and removes a cartridge. Together they compare LCD pixels, check keyboard and pointer input, and check that memory stays separate across swaps, resets and reloads.
 

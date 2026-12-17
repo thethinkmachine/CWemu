@@ -6,7 +6,7 @@
 // library (library.js) instead, so the list can change while the page runs.
 const machines=[];
 // Workers kept running at once, the active one included. Each holds its own
-// WebAssembly heap and a 30 Hz LCD poll.
+// WebAssembly heap and LCD buffers.
 const LIVE_LIMIT=3;
 const preference='cwemu-active-model';
 function readLocal(k){try{return localStorage.getItem(k)}catch{return null}}
@@ -36,15 +36,26 @@ function showLCD(pixels,symbols){
  [...el('symbols').children].forEach((s,i)=>s.classList.toggle('lit',symbols[i]==='1'));
  el('keys').classList.toggle('shifted',symbols[0]==='1');
 }
+function showBoot(m){
+ online=false;el('keys').inert=true;el('saveLCD').disabled=true;
+ el('panel').classList.remove('off');
+ el('keys').classList.remove('shifted');
+ const message=el('message');
+ message.classList.add('booting');
+ message.textContent='Starting '+m.name+'…';
+ message.hidden=false;
+}
 function drawMachine(){
  const m=machines[active];
  if(!m)return;
+ if(!m.error&&!m.screen){showBoot(m);return}
+ el('message').classList.remove('booting');
  if(m.error){
   el('panel').classList.remove('off');el('message').hidden=false;
   el('message').textContent=m.error+' Reload or switch ROMs.';
   online=false;el('keys').inert=true;return;
  }
- if(!m.screen)return;
+
  el('saveLCD').disabled=!!m.sleep;
  const asleep=!!m.sleep;
  showLCD(m.screen.pixels,m.screen.symbols);
@@ -101,7 +112,7 @@ function start(index, restart){
  });
  if(m.pending)return m.pending;
  if(m.worker && m.screen && !restart)return Promise.resolve();
- if(machines[active]===m){online=false;el('keys').inert=true}
+ if(machines[active]===m)showBoot(m);
  m.worker?.terminate();
  m.error=null;m.screen=null;m.sleep=null;
  let memory=restart||m.ram;
@@ -110,7 +121,14 @@ function start(index, restart){
  trimLive(index);
  const task=new Promise((resolve,reject)=>{
    const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));
-   const w=new Worker(url);URL.revokeObjectURL(url);m.worker=w;
+   let w;
+   try{w=new Worker(url)}
+   catch(error){
+     m.worker=null;m.error=error.message||'Worker unavailable.';
+     if(machines[active]===m)drawMachine();
+     reject(error);return;
+   }finally{URL.revokeObjectURL(url)}
+   m.worker=w;
    const timer=setTimeout(()=>fail('No LCD response.'),12000);
    function fail(msg){
      if(m.worker!==w)return;
@@ -146,6 +164,7 @@ function start(index, restart){
 const themes=new Set();
 // With no cartridges, the face stays blank and explains what to do.
 function showEmpty(text){
+ el('message').classList.remove('booting');
  el('openSetup').hidden=!!machines.length;
  online=false;el('keys').inert=true;el('romBtn').disabled=el('zoom').disabled=true;
  el('panel').classList.remove('off');el('message').hidden=false;el('message').textContent=text;
@@ -174,7 +193,6 @@ function setFace(index){
  el('aboutModel').textContent=m.name;
  applyFace(m);
  el('romStatus').textContent=m.name+' is active.';
- if(!m.screen){online=false;el('keys').inert=true;el('message').hidden=false;el('message').textContent='Starting '+m.name+'…'}
  updateInfo();drawMachine();
 }
 function press(id){

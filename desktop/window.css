@@ -1,0 +1,22 @@
+.desktop{padding-top:42px}
+.desktop main{width:min(100%,484px,calc((100svh - 142px)/2.1))}
+@media(min-width:660px){
+ .desktop main{width:min(487px,calc((100svh - 78px)/2.1))}
+}
+.desktop dialog{top:34px;max-height:calc(100svh - 58px);animation:none}
+#windowBar{
+ position:fixed;inset:0 0 auto;height:34px;display:flex;z-index:20;
+ color:#35454a;font:600 12px var(--ui);user-select:none;-webkit-user-select:none;
+}
+#windowBar .grip{flex:1;display:flex;align-items:center;gap:7px;padding-left:13px;cursor:grab}
+#windowBar img{width:17px;height:17px;pointer-events:none}
+#windowBar button{
+ display:grid;place-items:center;width:42px;min-height:0;padding:0;border:0;
+ background:none;box-shadow:none;color:inherit;border-radius:0;transform:none;
+}
+#windowBar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.4}
+#windowBar button:hover{background:#2843481c}
+#windowBar button:last-child:hover{background:#bf3946;color:white}
+#windowBar button:focus-visible{outline-offset:-3px}
+dialog #windowBar{background:#1c252b;color:#e1e9ea}
+dialog #windowBar button:hover{background-color:#ffffff20}
