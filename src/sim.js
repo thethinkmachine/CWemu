@@ -156,6 +156,7 @@ class Calculator{
  async loop(){
   this.yieldAt=performance.now()+5;
   while(this.running){
+   if(this.paused)await new Promise(resolve=>{this.resume=resolve});
    this.api.executeWhileRun();
    if(this.api.simRun()===RUN_STOPPED){this.started=true;await this.answer()}
    // Run short bursts without a timer between every firmware request.

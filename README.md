@@ -1,7 +1,7 @@
 <p align="center"><img src="desktop/app-icon.png" width="94" alt="CWemu calculator logo"></p>
 <h1 align="center">CWemu</h1>
-<p align="center">An offline scientific calculator emulator for the browser and desktop.<br>Load your own firmware, swap cartridges and keep a separate memory for each calculator.</p>
-<p align="center"><a href="#quick-start">Quick start</a> · <a href="#model-directory">36 models</a> · <a href="#controls">Controls</a> · <a href="#desktop-app">Desktop app</a></p>
+<p align="center">An offline scientific calculator emulator for the browser, desktop and Android.<br>Load your own firmware, swap cartridges and keep a separate memory for each calculator.</p>
+<p align="center"><a href="#quick-start">Quick start</a> · <a href="#model-directory">36 models</a> · <a href="#controls">Controls</a> · <a href="#android-app">Android app</a> · <a href="#desktop-app">Desktop app</a></p>
 
 ![The EY005 faceplate, two-cartridge library and FY523 in landscape](docs/cwemu.jpg)
 
@@ -116,6 +116,10 @@ CWemu saves 16 KiB per cartridge when browser storage is available. Up to three 
 
 Removing a cartridge keeps its saved memory. **About → Clear memory and restart** resets only the active calculator. Clearing site data also deletes imported files, so keep your originals.
 
+## Android app
+
+The [Android build and controls guide](docs/android.md) covers APK installation, importing files, gestures, the tablet sidebar and display settings.
+
 ## Desktop app
 
 The [Tauri 2 app](desktop/) opens the import page in a frameless window. Drag the top strip to move it or double-click to maximize and restore. Window controls stay available while Cartridges is open. The LCD shows the model starting until the first nonblank frame arrives.
@@ -143,6 +147,7 @@ python3 -m pip install playwright
 python3 -m playwright install chromium
 python3 tests/faceplates_test.py
 python3 tests/desktop_test.py
+python3 tests/android_test.py
 python3 tests/smoke_test.py
 python3 tests/library_test.py
 ```

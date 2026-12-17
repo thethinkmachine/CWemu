@@ -7,7 +7,43 @@
 const machines=[];
 // Workers kept running at once, the active one included. Each holds its own
 // WebAssembly heap and LCD buffers.
-const LIVE_LIMIT=3;
+const android=document.documentElement.classList.contains('android');
+const LIVE_LIMIT=android?((navigator.deviceMemory??4)<=2?1:2):3;
+// Reuse the same immutable worker script for probes, cold boots and resets.
+// The Blob URL is scoped to the document and holds no cartridge data.
+let workerURL, cachedSource;
+function newSimulator(){
+ if(cachedSource!==workerSource||!workerURL){
+  if(workerURL)URL.revokeObjectURL(workerURL);
+  cachedSource=workerSource;
+  workerURL=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));
+ }
+ return new Worker(workerURL);
+}
+function notifyMobile(event){
+ if(android)window.dispatchEvent(new Event(event));
+}
+function syncActivity(){
+ if(!android)return;
+ for(const m of machines){
+  if(!m.screen||!m.worker||m.suspending)continue;
+  const paused=document.hidden||m!==machines[active];
+  if(paused!==m.paused){
+   m.paused=paused;
+   m.worker.postMessage({paused});
+  }
+ }
+}
+if(android)document.addEventListener('visibilitychange',syncActivity);
+let paintPending=false;
+function requestLCD(){
+ if(paintPending)return;
+ paintPending=true;
+ requestAnimationFrame(()=>{
+  paintPending=false;
+  if(machines[active]?.screen)drawMachine();
+ });
+}
 const preference='cwemu-active-model';
 function readLocal(k){try{return localStorage.getItem(k)}catch{return null}}
 function writeLocal(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}
@@ -43,7 +79,7 @@ function showBoot(m){
  const message=el('message');
  message.classList.add('booting');
  message.textContent='Starting '+m.name+'…';
- message.hidden=false;
+ message.hidden=false;notifyMobile('cw-display');
 }
 function drawMachine(){
  const m=machines[active];
@@ -53,7 +89,7 @@ function drawMachine(){
  if(m.error){
   el('panel').classList.remove('off');el('message').hidden=false;
   el('message').textContent=m.error+' Reload or switch ROMs.';
-  online=false;el('keys').inert=true;return;
+  online=false;el('keys').inert=true;notifyMobile('cw-display');return;
  }
 
  el('saveLCD').disabled=!!m.sleep;
@@ -63,7 +99,7 @@ function drawMachine(){
  el('panel').classList.toggle('off',asleep);
  if(asleep)el('keys').classList.remove('shifted');
  el('display').setAttribute('aria-label',asleep?'Calculator off. Press ON or F4.':'Calculator LCD');
- online=true;el('keys').inert=false;
+ online=true;el('keys').inert=false;notifyMobile('cw-display');
 }
 function updateInfo(){
  const m=machines[active];
@@ -71,7 +107,7 @@ function updateInfo(){
  el('fw').textContent=m.version||'Loading';
  el('ver').textContent=m.sim||'';
  el('bytes').textContent=m.file+' · '+m.bytes+' bytes';
- el('persistence').textContent=storageOK?'Saved in this browser':'Current session only';
+ el('persistence').textContent=storageOK?(android?'Saved on this device':'Saved in this browser'):'Current session only';
 }
 function keepRAM(m,ram){
  m.ram=ram;
@@ -120,15 +156,14 @@ function start(index, restart){
  if(!memory && data?.length===21848){try{memory=decode(data)}catch{}}
  trimLive(index);
  const task=new Promise((resolve,reject)=>{
-   const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));
    let w;
-   try{w=new Worker(url)}
+   try{w=newSimulator()}
    catch(error){
      m.worker=null;m.error=error.message||'Worker unavailable.';
      if(machines[active]===m)drawMachine();
      reject(error);return;
-   }finally{URL.revokeObjectURL(url)}
-   m.worker=w;
+   }
+   m.worker=w;m.paused=false;
    const timer=setTimeout(()=>fail('No LCD response.'),12000);
    function fail(msg){
      if(m.worker!==w)return;
@@ -150,13 +185,22 @@ function start(index, restart){
     if(d.firmware){m.version=d.firmware;m.sim=d.version;if(machines[active]===m)updateInfo()}
     if(d.pixels){
      if(!m.screen && !d.pixels.subarray(256).some(Boolean))return;
+     const first=!m.screen;
      clearTimeout(timer);m.screen=d;
-     if(machines[active]===m)drawMachine();
+     if(machines[active]===m){
+      if(first)drawMachine();else requestLCD();
+     }
+     if(first)syncActivity();
      resolve();
     }
    };
-   const rom=romOf(m);
-   w.postMessage({rom,id:m.id,hash:m.hash,profile:m.profile,solar:m.solar,expected:m.fw,memory},[rom.buffer]);
+   async function boot(){
+    const rom=m.lazyROM?await store.get('rom:'+m.sha256):romOf(m);
+    if(m.worker!==w)return;
+    if(!rom)throw Error('Cartridge data unavailable.');
+    w.postMessage({rom,id:m.id,hash:m.hash,profile:m.profile,solar:m.solar,expected:m.fw,memory,android},[rom.buffer]);
+   }
+   boot().catch(error=>fail(error.message));
  });
  m.pending=task.finally(()=>{m.pending=null});
  return m.pending;
@@ -176,6 +220,7 @@ function showEmpty(text){
  const model=el('front').querySelector('h1');model.hidden=true;
  document.title='CWemu';el('aboutModel').textContent='—';
  for(const id of ['fw','ver','bytes'])el(id).textContent='—';
+ notifyMobile('cw-cartridges');
 }
 function setFace(index){
  active=index;
@@ -193,7 +238,7 @@ function setFace(index){
  el('aboutModel').textContent=m.name;
  applyFace(m);
  el('romStatus').textContent=m.name+' is active.';
- updateInfo();drawMachine();
+ updateInfo();drawMachine();syncActivity();notifyMobile('cw-cartridges');
 }
 function press(id){
  if(!online||bayOpen||swapping)return;
